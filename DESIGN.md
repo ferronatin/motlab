@@ -65,7 +65,7 @@ This covers `src/editor.html`. The viewer is only for looking at a project and p
 
 ## Sign-in page
 
-- Only for a viewer started with `--domain` (src/access.js). One white card like the menus (12 px radius, the menu shadow) in the middle of the grey canvas `#ececec`: the title, the password field with its label above it in muted text, a full-width dark button like Export, and a wrong password in the red `#b8322a` under it as an alert. Indonesian when the browser asks for it first, English otherwise. The system font, because the page loads nothing from outside.
+- Only for a viewer started with `--domain` (src/access.js). One white card like the menus (12 px radius, the menu shadow) in the middle of the grey canvas `#ececec`: the title, the password field with its label above it in muted text, a full-width dark button like Export, and a wrong password in the red `#b8322a` under it as an alert. Indonesian when the browser asks for it first, English otherwise. The system font, because the page loads nothing from outside. In dark mode it takes the viewer's dark tokens: the card `#242423` on the canvas `#191918`, text `#ececea`, muted `#a6a59f`, a light button with dark text, and red `#f28b82`. It runs no script, so it follows the system's setting and not the viewer's theme button.
 
 ## Accessibility
 
