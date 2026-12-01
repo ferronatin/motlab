@@ -21,18 +21,50 @@ the pose in which its change is first visible.
 
 ### 2. Find the sounds
 
-- Ask whether the user has a sound library, or look for folders of WAV files on the machine. List them by name and
-  folder before choosing, and with earshot (below) by what they actually sound like. Copy the ones this video uses
+A sound named for what it is can still be something else: a search for "coin" brings back music loops called "Coin",
+keys and cutlery. You cannot hear, so **check every sound with `motlab sfx` before it goes into the video**, and say a
+sound is right only when it passed.
+
+- Ask whether the user has a sound library, or look for folders of WAV files on the machine. Run `motlab sfx` on the
+  folder with the sound you need to shortlist it by what the files actually are, then copy the matches this video uses
   into its folder. Recorded libraries sound richest, but read their licence for this kind of use.
+- For recorded sounds, `python3 scripts/get_sfx.py search "soft whoosh" --max 2` searches Openverse (CC0 by default;
+  `--license commercial` adds CC BY and BY-SA, which need a credit). Download five to ten candidates per sound into a
+  folder outside the video with `python3 scripts/get_sfx.py get <id> ... --out sounds/candidates/coin`, check them,
+  then `python3 scripts/get_sfx.py keep --matches sounds/candidates/coin/scores.json --out <video>/audio/sfx`, which
+  copies the matches with their credit lines. Without a key Openverse allows 20 requests a minute and 200 a day. Most
+  results are Freesound's MP3 previews, which are fine for UI sounds and whooshes. Ask before downloading, and tell the
+  user which sounds need a credit.
 - With no library, `python3 scripts/synth_sfx.py sounds/` writes a small set made from noise and sine waves (whooshes,
   a pop, a tick, a thud, a shutter, a riser, an air bed). Plainer than recordings, but free and offline. Add a function
-  to the script when a video needs a sound it lacks.
-- For recorded sounds, `python3 scripts/get_sfx.py search "soft whoosh" --max 2` searches Openverse (CC0 by default;
-  `--license commercial` adds CC BY and BY-SA, which need a credit), and
-  `python3 scripts/get_sfx.py get <id> ... --out <video>/audio/sfx` downloads them and writes `CREDITS.md` with a credit
-  line for each. Without a key Openverse allows 20 requests a minute and 200 a day. Most results are Freesound's MP3
-  previews, which are fine for UI sounds and whooshes. Ask before downloading, and tell the user which sounds need a
-  credit.
+  to the script when a video needs a sound it lacks. Real objects (a coin, a door, glass, footsteps, an animal) cannot
+  be made this way: find a recording.
+- If the user has a sound effects generator connected (ElevenLabs, as a connector or MCP server) and asks for
+  generated sounds, write the prompt in English as a short caption of the sound alone ("a single coin dropped on a
+  wooden table, close, dry room"), make three or four takes into a candidates folder and check them like downloads.
+  Each take costs the user credits. Prefer a recording when one passes: a generated sound can pass the check and still
+  sound made.
+
+#### Checking with `motlab sfx`
+
+```
+motlab sfx sounds/candidates/coin --want "a coin dropped on a wooden table" --not "keys jangling,cutlery clinking" --json sounds/candidates/coin/scores.json
+```
+
+- `--want` is the sound in English, as a short caption of what is heard, whatever language the user asked in. Add a
+  second `--want` for another way to say it ("a coin clinking on a hard surface").
+- `--not` names the two to four sounds a wrong result would most likely be: other sounds made of the same material or
+  by the same action (a coin: keys, cutlery, a bell; a door slam: knocking, a heavy impact; footsteps: knocking,
+  clapping). On FSD50K, naming three of them cut the wrong sounds that passed from 23 to 6 of 891, and lost 2 of 99 right
+  ones (`docs/cli.md`, Checking sound effects). Music, speech, noise and a list of common sounds are always rivals.
+- Use `match` sounds. Leave `unsure` out unless nothing else passed, and then say so and give the user its file to
+  listen to. `no` says what the sound was heard as, which helps the next search ("sounds most like music": add
+  "foley" or "sfx" to the query, or `--max 3` for short sounds).
+- If nothing matches, search with other words or another source before settling. Do not loosen `--want` until a
+  candidate passes.
+- The check says the sound is the right thing, not that it fits the video. Pass the matches on to the user to listen
+  to in the viewer, with what was checked.
+- The first run downloads the model, about 160 MB: ask first, as with downloads.
 
 On music: with the track's `beats.json` from `beats.py` (see [Timing to music](#timing-to-music)), pass
 `--beats beats.json` and a cue can say `"bar": 5` (the first beat of bar 5, from 1), `"bar": 5, "beat": 3` (its third
@@ -113,8 +145,8 @@ motlab does not depend on it, so check once at the start of the sound work:
 With earshot, use it at three points, and read `earshot <command> --help` for the arguments rather than guessing them:
 
 1. **Choosing sounds** (step 2). `earshot find` and `match` search a library by what the sounds are, not their names,
-   and `describe` says what one sound is. Use them to shortlist from a big library, then still check onset and length
-   with `mix.py`'s printout. Each call loads the models again (20 to 40 s), so batch questions into few calls.
+   and `describe` says what one sound is. Use them to shortlist from a big library, then check the shortlist with `motlab sfx` and its
+   onset and length with `mix.py`'s printout. Each call loads the models again (20 to 40 s), so batch questions into few calls.
 2. **Checking the mix** (step 4). `earshot measure` gives LUFS, true peak and loudness range without loading models.
    Measure the effects track and a full mix with voice and music. `critique` and `timeline` on the full mix can point
    at silent stretches or a cue that covers a word.

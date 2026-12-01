@@ -7,12 +7,17 @@
   python get_sfx.py get <id> [<id> ...] [--out audio/sfx]
       Downloads each sound as <title>-<id>.<ext> and adds its credit line to CREDITS.md in the same folder.
 
+  python get_sfx.py keep <file> [<file> ...] --out audio/sfx
+  python get_sfx.py keep --matches scores.json --out audio/sfx
+      Copies sounds downloaded into another folder (candidates to check with motlab sfx) into --out, with their
+      credit lines from that folder's CREDITS.md. --matches takes the files that motlab sfx --json called a match.
+
 Without a key Openverse allows 20 requests a minute and 200 a day (its rate-limit headers, measured 2026-11-13).
 A page is at most 20 results without a key (a larger page_size is a 401). Search is one request (up to 3 with --max),
 and get is one per sound. Most sounds come from Freesound as its high-quality MP3 previews.
 A licence on Openverse is what the source states; check the landing page in CREDITS.md before a paid use.
 """
-import json, re, ssl, sys, urllib.error, urllib.parse, urllib.request
+import json, re, shutil, ssl, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 API = 'https://api.openverse.org/v1/audio/'
@@ -74,7 +79,29 @@ def get(args):
     credits.write_text(text, encoding='utf-8'); print(f'credits -> {credits}')
 
 
+def keep(args):
+    out = Path(opt(args, '--out', 'audio/sfx')); matches = opt(args, '--matches', None)
+    files = [Path(f) for f in args]
+    if matches:
+        m = Path(matches)
+        # motlab sfx writes paths relative to the folder it ran in; that is usually where scores.json is, else here
+        for s in json.loads(m.read_text(encoding='utf-8'))['sounds']:
+            if s['result'] == 'match': files.append(next((p for p in (Path(s['file']), m.parent / s['file']) if p.exists()), Path(s['file'])))
+    if not files: sys.exit('keep needs sound files, or --matches scores.json with at least one match')
+    out.mkdir(parents=True, exist_ok=True); credits = out / 'CREDITS.md'
+    text = credits.read_text(encoding='utf-8') if credits.exists() else '# Sound credits\n\nSounds found through Openverse. Keep this file with the project.\n\n'
+    for f in files:
+        if not f.is_file(): sys.exit(f'{f}: not found')
+        src = f.parent / 'CREDITS.md'
+        line = next((l for l in (src.read_text(encoding='utf-8').splitlines() if src.exists() else []) if l.startswith(f'- `{f.name}`')), None)
+        to = out / f.name
+        if f.resolve() != to.resolve(): shutil.copyfile(f, to)
+        if line and line not in text: text += line + '\n'
+        print(f'{to}' + ('' if line else '  (no credit line found: add one if the sound needs it)'))
+    credits.write_text(text, encoding='utf-8'); print(f'credits -> {credits}')
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if not a or a[0] not in ('search', 'get'): sys.exit(__doc__)
-    (search if a[0] == 'search' else get)(a[1:])
+    if not a or a[0] not in ('search', 'get', 'keep'): sys.exit(__doc__)
+    {'search': search, 'get': get, 'keep': keep}[a[0]](a[1:])

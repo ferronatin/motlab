@@ -362,7 +362,8 @@ and how to install it before you start.
 - `mix.py`: puts library sounds on the page's events at a level set by their role, lowers them under a voiceover,
   reports how close each landed and which moments to listen to, and with `--beats` puts them on bars of the music.
   `beats.py`: the tempo, beats, bars and biggest rise of a music track, in video time. `synth_sfx.py`: builds a free sound kit. `get_sfx.py`: finds openly licensed sounds on
-  Openverse and downloads them with a `CREDITS.md`. If the user has earshot (`earshot --help` runs, or its MCP tools
+  Openverse and downloads them with a `CREDITS.md`, and `keep` copies the ones `motlab sfx` passed into the video.
+  `motlab sfx` checks that each sound is the one asked for before it is used (`references/sound-and-music.md`). If the user has earshot (`earshot --help` runs, or its MCP tools
   are listed), use it to pick sounds and measure the mix (`references/sound-and-music.md`).
 - `blender/`: `kit.py` (scene, light, camera and render helpers), `tracks.py` (move curves), `mesh_from_sdf.py`
   (meshes from distance functions) and `example_scene.py`, a complete scene to start from.

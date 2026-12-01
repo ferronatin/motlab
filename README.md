@@ -34,6 +34,7 @@ The ad above (19 seconds, 7 scenes) was made with motlab and its skill, reviewed
 - Export renders MP4 at 720p, 1080p, 1440p or 4K with the transitions, overlays, music and voice, three scenes at a time. For video to lay over footage in an editor, it writes ProRes 4444 with alpha.
 - Animation can sit inside real footage. `track.py` follows points, flat surfaces and the camera, Blender solves a moving camera for three.js, `motlab matte` finds an object in every frame so animation passes behind it, and `comp.js` matches the shot's light and grain.
 - Scene pages get a camera with keys, shake and parallax, depth layers cut from a photo, and sprite sheets and sprite stacks.
+- Sound effects are checked before they go in: `motlab sfx` scores each candidate against what was asked for and against sounds it could be mistaken for, so a search result named "coin" that is really keys or a music loop is left out.
 - Scenes can be timed to a music track: `beats.py` finds its beats and bars, and the viewer shows them on the timeline.
 - A long talking-head take is cut at its pauses and split into scenes, with captions from a transcript.
 - Frames are encoded with WebCodecs inside the page and never leave Chrome as images. On a GPU that made motlab 2 to 4 times as fast as Remotion and HyperFrames on the [benchmark scene](#speed).

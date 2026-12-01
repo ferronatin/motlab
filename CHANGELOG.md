@@ -4,9 +4,26 @@ Changes are listed by release, newest first. The sections dated before 0.1.0 rec
 
 ## Unreleased
 
+### Added
+
+- `motlab sfx <sounds or folders> --want "a coin dropped on a table" --not "keys jangling"` says whether each sound is
+  the one asked for (`match`, `unsure` or `no`, best first), so a search result named "coin" that is really keys or a
+  music loop stays out of the video. *Experimental.* It runs LAION CLAP (HTSAT unfused, Apache 2.0, about 160 MB) with
+  transformers.js in headless Chrome, as `depth` and `matte` do, and scores each sound against the request and against
+  rivals: the `--not` lines, music, speech, noise and 19 common sounds. On 99 one-kind clips from FSD50K's evaluation
+  set in 10 classes, with three `--not` lines per class, it passed 90 of 99 right sounds and 6 of 891 wrong ones;
+  without `--not`, 92 and 23; against music, speech and noise alone, 95 and 115. LAION's larger general CLAP passed
+  94 and 16, so the smaller model is the default. `--json` writes every score.
+- `get_sfx.py keep` copies checked sounds into a video's folder with their credit lines, from files or from
+  `motlab sfx --json` (`--matches`).
+- The sound guide (`references/sound-and-music.md`) checks every sound with `motlab sfx` before it is used, downloads
+  candidates outside the video, says what to name with `--not`, and checks generated sounds (ElevenLabs, when the user
+  has it connected and asks) the same way.
+
 ### Changed
 
 - The sign-in page of a viewer on a domain follows the system's dark mode, with the viewer's dark colours. It runs no script, so the viewer's theme button does not change it. Checked in headless Chrome with the light and the dark scheme emulated, with a wrong password shown.
+- `motlab matte --not` may be given more than once (for `motlab sfx`); `matte` uses the last one, as before.
 
 ### Fixed
 

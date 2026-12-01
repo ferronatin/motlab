@@ -70,6 +70,13 @@ test('motlab depth checks its images before it starts Chrome', () => {
   assert.match(text.stderr + text.stdout, /README\.md: a depth map needs a JPEG, PNG, WebP, AVIF or BMP image/);
 });
 
+test('motlab sfx checks its sounds and --want before it starts Chrome', () => {
+  assert.match(run('sfx').stderr, /sfx needs one or more sound files or folders/);
+  assert.match(run('sfx', 'example/audio').stderr, /sfx needs --want "<the sound, in English>"/);
+  assert.match(run('sfx', 'README.md', '--want', 'a coin').stderr, /README\.md: not a sound file/);
+  assert.match(run('sfx', 'nothing.wav', '--want', 'a coin').stderr, /nothing\.wav: not found/);
+});
+
 test('motlab matte checks its clip and clicks before it starts Chrome', () => {
   assert.match(run('matte').stderr, /matte needs a video file/);
   assert.match(run('matte', 'README.md', '--click', '10').stderr, /--click takes 2 numbers separated by commas, got "10"/);

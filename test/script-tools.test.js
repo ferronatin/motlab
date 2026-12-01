@@ -1,4 +1,5 @@
-// Small skill scripts on made-up input: synth_sfx.py writes its sounds, contact_sheet.py lays stills out in time order,
+// Small skill scripts on made-up input: synth_sfx.py writes its sounds, get_sfx.py keep copies checked sounds with their
+// credits, contact_sheet.py lays stills out in time order,
 // split.py cuts a picture into layers that stack back into it, and palette.py finds a picture's colours and measures
 // how much of an asset is off the kit's palette. Needs Python with numpy, scipy and Pillow, and ffmpeg.
 import assert from 'node:assert/strict';
@@ -43,6 +44,22 @@ test('synth_sfx.py writes nine 48 kHz stereo sounds of their lengths, peaking at
     for (let i = 44; i < b.length; i += 2) peak = Math.max(peak, Math.abs(b.readInt16LE(i)));
     assert.ok(Math.abs(peak / 32767 - 0.89) < 0.005, `${name} peaks at ${(peak / 32767).toFixed(3)}`);
   }
+});
+
+test('get_sfx.py keep copies the matches from motlab sfx into the project, with only their credit lines', () => {
+  const cand = join(dir, 'candidates'), out = join(dir, 'video', 'audio', 'sfx');
+  mkdirSync(cand, { recursive: true });
+  for (const f of ['coin-1.mp3', 'coin-2.mp3', 'music-3.mp3']) writeFileSync(join(cand, f), f);
+  writeFileSync(join(cand, 'CREDITS.md'), '# Sound credits\n\n- `coin-1.mp3`: one\n- `coin-2.mp3`: two\n- `music-3.mp3`: three\n');
+  writeFileSync(join(cand, 'scores.json'), JSON.stringify({ sounds: [{ file: 'coin-2.mp3', result: 'match' }, { file: 'music-3.mp3', result: 'no' }] }));
+  py([join(scripts, 'get_sfx.py'), 'keep', '--matches', join(cand, 'scores.json'), '--out', out]);
+  py([join(scripts, 'get_sfx.py'), 'keep', join(cand, 'coin-1.mp3'), '--out', out]);
+  assert.deepEqual(readdirSync(out).sort(), ['CREDITS.md', 'coin-1.mp3', 'coin-2.mp3']);
+  const credits = readFileSync(join(out, 'CREDITS.md'), 'utf8');
+  assert.match(credits, /coin-2\.mp3`: two\n- `coin-1\.mp3`: one/);
+  assert.doesNotMatch(credits, /music-3/);
+  py([join(scripts, 'get_sfx.py'), 'keep', join(cand, 'coin-1.mp3'), '--out', out]);
+  assert.equal(readFileSync(join(out, 'CREDITS.md'), 'utf8'), credits, 'keeping a sound again adds no second line');
 });
 
 test('contact_sheet.py lays stills out in time order, numbers compared as numbers, a second still at a time after the first', () => {

@@ -14,6 +14,7 @@ motlab video  <page.html> <out.mp4> [options]     one page as an MP4
 motlab events <page.html> <out.json>              the page's EVENTS, for syncing sound
 motlab depth  <image> [<image> ...] [--cpu]       a depth map of each photo or frame, for parallax layers
 motlab matte  <clip> --click x,y [...]            which pixels are one object in every frame of a clip
+motlab sfx    <sound|folder> ... --want "..."     whether each sound is the one asked for, best first
 motlab help                                       this list and the engine folder (also motlab --help or -h)
 motlab version                                    the installed version, such as 0.4.0 (also motlab --version or -v)
 motlab doctor                                     check Node, Chrome, ffmpeg, the skill's Python packages and earshot
@@ -75,6 +76,55 @@ The model is [SAM 2.1 tiny](https://huggingface.co/onnx-community/sam2.1-hiera-t
 
 On the test laptop: a chair in a 12 s, 1920 x 1080 clip with the camera moving (288 frames) in 90 s, 0.3 s a frame, every frame with a score of 0.92 or more; the lamp in front of it (a thin arc and a rod) in 88 s. A disc crossing a made 640 x 360 clip overlapped the true disc by 0.98 on average and 0.92 at least over 48 frames. Before keeping the mask that overlaps the last one, the chair turned into the wall after 40 frames. Not tried: people, hair, fast motion, the CPU, macOS and Linux.
 
+## Checking sound effects
+
+*Experimental*: its options may still change in a 1.x release ([stability](stability.md)).
+
+```bash
+motlab sfx candidates/ --want "a coin dropped on a wooden table" --not "keys jangling,cutlery clinking" --json candidates/scores.json
+motlab sfx ~/sounds/foley --want "a heavy door slamming shut" --want "a door slam"
+```
+
+`sfx` says whether each sound file is the sound that was asked for, so a search result named "coin" that is really a
+music loop or a bunch of keys does not go into a video. `--want` describes the sound in English (one or more lines,
+CLAP was trained on English captions), and `--not` names sounds it could be mistaken for (repeat it or separate with
+commas). Files and folders are read, folders with everything in them: WAV, MP3, OGG, Opus, FLAC, M4A, AAC, WebM and
+AIFF, decoded by Chrome. A sound longer than 10 s is heard from where it becomes audible for 10 s.
+
+Each sound is scored against the `--want` lines and against rivals: the `--not` lines, music, speech and background
+noise, and 19 common sounds (a whoosh, a click, rain, an engine...) less any that shares a word with a `--want` line.
+The scores are a softmax over all of them. It prints, best first:
+
+- `match`: the `--want` lines together scored 0.5 or more, and one of them scored above every rival.
+- `unsure`: 0.25 or more, but not a match. On the test below every unsure sound but two was the wrong one, so listen
+  before using one.
+- `no`, with the rival it sounded most like; `silent` for a file with no sound, and `error` for one Chrome could not
+  decode.
+
+`--json` writes the scores of every sound and label, which `skills/motlab/scripts/get_sfx.py keep --matches` reads.
+
+The model is [LAION CLAP](https://huggingface.co/laion/clap-htsat-unfused) (HTSAT, unfused; Apache 2.0, ONNX weights
+from `Xenova/clap-htsat-unfused`), run by transformers.js in headless Chrome like `depth`. It hears and makes no sound.
+The first run downloads about 160 MB in 8-bit for the CPU (about 310 MB in half precision with WebGPU) into the same
+Chrome profile as `depth`.
+
+How well it works was measured on [FSD50K](https://zenodo.org/records/4060432)'s evaluation set: 99 clips with only
+one kind of sound in them, 10 of each of coin dropping, keys jangling, glass shattering, door slamming, footsteps, dog
+barking, cutlery, knocking and zipper, and 9 of typing. Each class was asked for in turn against all 99 clips:
+
+| Rivals | Right sounds passed | Wrong sounds passed |
+|---|---|---|
+| Music, speech and noise only | 95 of 99 | 115 of 891 |
+| Those and the 19 common sounds | 92 of 99 | 23 of 891 |
+| Those and three close sounds named with `--not` (keys and cutlery for a coin) | 90 of 99 | 6 of 891 |
+
+So `--not` matters: name the two or three sounds a wrong result would most likely be. LAION's larger CLAP for general
+sounds was tried too: it passed more right sounds (94 of 99 with three `--not` lines) but let through 16 wrong ones,
+and is a larger download. Asking for a coin against all 99 clips through the command passed 9 of the 10 coins and
+nothing else, with three wrong sounds unsure, in 50 s on the CPU of a cloud Linux machine, with the model already
+downloaded. In 80 clips taken without the one-kind filter, most dog barks were rejected: they were field recordings with
+traffic or wind chimes over the dog. Not tried: WebGPU, macOS and Windows, and sounds made by a generator.
+
 ## Options
 
 `render` takes `--scale`, `--only`, `--parallel`, `--qp` and `--codec` (the last two also from `project.json`); the rest are for `video` (and `--root`, `--chrome`, `--scale` and `--format` for `stills`, and `--root` and `--chrome` for `events`).
@@ -106,7 +156,7 @@ On the test laptop: a chair in a 12 s, 1920 x 1080 clip with the camera moving (
 | `CHROME` | Path to Chrome or Chromium |
 | `MOTLAB_GPU` | Set to `default` to leave out `--force_high_performance_gpu` so headless Chrome uses its default (integrated) GPU. Useful on dual-GPU laptops whose discrete GPU has no hardware video encoder |
 | `MOTLAB_VIEWER_PASSWORD` | The viewer's password with `motlab start --domain` or `motlab restart` on a domain, at least 12 characters. See [On a VPS with a domain](viewer.md#on-a-vps-with-a-domain) |
-| `MOTLAB_CACHE_DIR` | Where the encoder timings, the cached scene parts and the depth model are saved. Default `%LOCALAPPDATA%\motlab` on Windows, `~/.cache/motlab` elsewhere |
+| `MOTLAB_CACHE_DIR` | Where the encoder timings, the cached scene parts and the depth, matte and sound models are saved. Default `%LOCALAPPDATA%\motlab` on Windows, `~/.cache/motlab` elsewhere |
 
 ## Page contract
 
