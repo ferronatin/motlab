@@ -198,7 +198,7 @@ What came out of it:
 
 `--codec prores4444` (or `"codec": "prores4444"` in `project.json`, which Export also uses) writes a QuickTime `.mov` with straight alpha (`prores_ks`, profile `4444`, `yuva444p10le`, 16-bit alpha) and 16-bit 48 kHz PCM audio instead of AAC, for transparent video to put over footage in an editor. Output paths must end in `.mov`.
 
-WebCodecs in Chrome does not support `alpha: 'keep'` on `VideoEncoder`, so the page reads unpremultiplied RGBA bytes from the canvas via `getImageData` (with an offscreen 2D copy for WebGL canvases) and streams them straight into `ffmpeg`'s stdin (no raw RGBA temp file is written to disk). Reading frames back from Chrome and encoding ProRes on the CPU is much slower than WebCodecs H.264/HEVC.
+WebCodecs in Chrome does not support `alpha: 'keep'` on `VideoEncoder`, so the page reads unpremultiplied RGBA bytes from the canvas via `getImageData` (with an offscreen 2D copy for WebGL canvases) and streams them straight into `ffmpeg`'s stdin (no raw RGBA temp file is written to disk). The conversion to YUV names the BT.709 matrix and limited range itself (`scale=out_color_matrix=bt709:out_range=tv`): ffmpeg before 7.1 converts RGB with the BT.601 matrix whatever `-colorspace` says, and only tags the file BT.709, so with ffmpeg 6.1 (Ubuntu 24.04) a colour of 48, 226, 168 came back as 34, 204, 167. Reading frames back from Chrome and encoding ProRes on the CPU is much slower than WebCodecs H.264/HEVC.
 
 Measured on `example/` (3 scenes, 9.0 s, 270 frames, 4 audio files):
 

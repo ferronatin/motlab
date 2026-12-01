@@ -19,6 +19,8 @@ export function spawnProres({ width, height, fps, out, signal }) {
   const args = [
     '-y', '-loglevel', 'error',
     '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${width}x${height}`, '-r', String(fps), '-i', 'pipe:0',
+    // The BT.709 matrix named for the conversion itself: ffmpeg before 7.1 converts RGB with BT.601 and only tags BT.709.
+    '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuva444p10le',
     '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-alpha_bits', '16', '-vendor', 'apl0',
     '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
     '-f', 'mov', out,
