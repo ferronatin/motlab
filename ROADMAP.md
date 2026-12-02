@@ -13,7 +13,6 @@ The latest release is [v1.0.0](https://github.com/staryone/motlab/releases/tag/v
 | Later | Marks on footage | Points, the corners of a screen and outlines drawn on footage in the viewer, saved as data the scene reads. |
 | Later | Render on your own machine | Export in the viewer on a VPS hands the render to your laptop when it is on. |
 | Later | The viewer on a phone with less setup | `motlab start --tailscale` starts the viewer on your tailnet name, and `motlab start --tunnel` serves it through Cloudflare Tunnel, with no Caddy and no open ports. |
-| Later | A dark sign-in page | The sign-in page of a viewer on a domain follows dark mode, as the viewer does. |
 
 ## Release history
 

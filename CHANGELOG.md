@@ -4,6 +4,10 @@ Changes are listed by release, newest first. The sections dated before 0.1.0 rec
 
 ## Unreleased
 
+### Changed
+
+- The sign-in page of a viewer on a domain follows the system's dark mode, with the viewer's dark colours. It runs no script, so the viewer's theme button does not change it. Checked in headless Chrome with the light and the dark scheme emulated, with a wrong password shown.
+
 ### Fixed
 
 - `--codec prores4444` converts RGB to YUV with the BT.709 matrix the file is tagged with. ffmpeg before 7.1 used BT.601 for the conversion, so greens and reds came out wrong in an editor: with ffmpeg 6.1 on Ubuntu 24.04 the test's rgba(48, 226, 168, 0.5) decoded as 34, 204, 167 and now decodes within 3 of it (`test/render.test.js`, the `prores4444` case). Not checked with ffmpeg 7.1 or newer.

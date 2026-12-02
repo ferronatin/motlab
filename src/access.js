@@ -102,16 +102,20 @@ function page(res, req, code, problem, next) {
   res.writeHead(code, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'" });
   res.end(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t.title}</title>
 <style>
-  :root { --text: #1f1f1e; --muted: #666561; --edge: #dcdcda; --canvas: #ececec; --red: #b8322a; --blue: #2c6fe0; }
+  :root { color-scheme: light dark; --bg: #fff; --text: #1f1f1e; --muted: #666561; --edge: #dcdcda; --canvas: #ececec; --red: #b8322a; --blue: #2c6fe0;
+    --on-text: #fff; --text-hover: #3a3a38; --shadow: rgba(0,0,0,.12); }
+  /* dark: the viewer's dark tokens (src/editor.html). The page runs no script, so it follows the system's setting only. */
+  @media (prefers-color-scheme: dark) { :root { --bg: #242423; --text: #ececea; --muted: #a6a59f; --edge: #3e3e3b; --canvas: #191918; --red: #f28b82; --blue: #7aa7f7;
+    --on-text: #1f1f1e; --text-hover: #d4d3ce; --shadow: rgba(0,0,0,.45); } }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--canvas); color: var(--text); font: 14px/1.4 ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
-  main { width: min(340px, 100%); padding: 24px; border-radius: 12px; background: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.12); }
+  main { width: min(340px, 100%); padding: 24px; border-radius: 12px; background: var(--bg); box-shadow: 0 8px 28px var(--shadow); }
   h1 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
   label { display: block; margin-bottom: 6px; color: var(--muted); }
-  input { width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 8px; font: inherit; color: inherit; }
+  input { width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 8px; background: var(--bg); font: inherit; color: inherit; }
   input:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-  button { width: 100%; height: 40px; margin-top: 12px; border: 0; border-radius: 8px; background: var(--text); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-  button:hover { background: #3a3a38; }
+  button { width: 100%; height: 40px; margin-top: 12px; border: 0; border-radius: 8px; background: var(--text); color: var(--on-text); font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { background: var(--text-hover); }
   p { margin: 10px 0 0; color: var(--red); }
 </style></head><body><main>
 <h1>${t.title}</h1>

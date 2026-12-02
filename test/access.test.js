@@ -49,6 +49,7 @@ test('every request needs the login or the local token, whatever Host the proxy 
     assert.equal((await call('/p/demo/project.json', { headers: { host: `127.0.0.1:${server.address().port}` } })).status, 401);
     assert.deepEqual(JSON.parse((await call('/__motlab/editor')).text), { motlab: 'editor', locked: true });
     assert.match((await call('/login', { headers: { 'accept-language': 'id-ID,id;q=0.9' } })).text, /Kata sandi/);
+    assert.match((await call('/login')).text, /@media \(prefers-color-scheme: dark\)/);   // dark with the system, as the viewer is
     // a wrong password, then the right one: a session cookie that is HttpOnly, Secure and SameSite=Strict
     r = await login('nope nope nope');
     assert.equal(r.status, 401); assert.match(r.text, /Wrong password/);
