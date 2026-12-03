@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { depthMaps } from './depth.js';
 import { matteClip } from './matte.js';
-import { checkSounds } from './sfx.js';
+import { checkSounds, tally } from './sfx.js';
 import { doctor } from './doctor.js';
 import { describe, historyOn, listCheckpoints, restoreCheckpoint, saveCheckpoint, setHistoryOn } from './history.js';
 import { startEditor } from './editor.js';
@@ -53,8 +53,8 @@ const USAGE = `motlab: render a canvas page (canvas #c, renderAt(t), TOTAL, read
   motlab sfx    <sound|folder> ... --want "a coin dropped on a table" [--want ...] [--not "keys jingling"] [--json out.json] [--cpu]
                                                      checks that each sound is the one asked for: scores it against the
                                                      --want lines and against sounds it could be mistaken for, and says
-                                                     match, unsure or no, best first. The model (LAION CLAP, about 160 MB)
-                                                     is downloaded on the first run
+                                                     match, unsure or no, best first. The model (LAION CLAP) is downloaded
+                                                     on the first run: about 310 MB with WebGPU (fp16), 160 MB with --cpu
   motlab help                                        this list (also motlab --help or -h)
   motlab version                                     the installed version (also motlab --version or -v)
   motlab doctor                                      check Node, Chrome, ffmpeg, the skill's Python packages and earshot
@@ -205,8 +205,7 @@ export async function main(argv) {
       const like = s.result === 'match' ? '' : r.want.includes(s.label) ? ', closest to what was asked, but not by enough' : `, sounds most like "${s.label}"`;
       console.log(`${s.result.padEnd(6)}  ${s.score.toFixed(2)}  ${rel(s.file)}  ${s.seconds.toFixed(1)} s${like}`);
     }
-    const n = k => r.sounds.filter(s => s.result === k).length;
-    console.log(`${n('match')} match, ${n('unsure')} unsure, ${n('no')} no of ${r.sounds.length}. Scored against: ${r.rivals.map(x => `"${x}"`).join(', ')}.`);
+    console.log(`${tally(r.sounds)}. Scored against: ${r.rivals.map(x => `"${x}"`).join(', ')}.`);
     console.log(`LAION CLAP on ${r.device === 'webgpu' ? 'the GPU (WebGPU)' : 'the CPU'}, ${r.dtype}. Listen to the matches before they go into the video.`);
     if (v.json) { writeFileSync(v.json, JSON.stringify({ want: r.want, rivals: r.rivals, sounds: r.sounds.map(s => ({ ...s, file: rel(s.file), score: +s.score.toFixed(4), probs: s.probs && Object.fromEntries(Object.entries(s.probs).map(([k, p]) => [k, +p.toFixed(4)])) })) }, null, 2) + '\n'); console.log(`scores -> ${v.json}`); }
     return 0;

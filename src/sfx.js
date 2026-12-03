@@ -11,7 +11,7 @@ import { extname, join, resolve } from 'node:path';
 import { PAGE_HELPERS, TRANSFORMERS, modelPage } from './models.js';
 
 export const MODEL = 'Xenova/clap-htsat-unfused';
-export const AUDIO = { '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.oga': 'audio/ogg', '.opus': 'audio/ogg', '.flac': 'audio/flac', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.webm': 'audio/webm', '.aif': 'audio/aiff', '.aiff': 'audio/aiff' };
+export const AUDIO = { '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.oga': 'audio/ogg', '.opus': 'audio/ogg', '.flac': 'audio/flac', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.webm': 'audio/webm' };
 // Sounds that turn up under almost any search and are never the effect asked for: a track named "Coin", a voice
 // saying "coin", room tone. Each is scored as a rival unless the request is one of them.
 export const ALWAYS_NOT = ['music', 'a person speaking', 'background noise'];
@@ -38,6 +38,13 @@ export const PASS = 0.5, UNSURE = 0.25;
 const WINDOW = 10;   // seconds CLAP hears at once; longer sounds are cut to the 10 s from where they become audible
 
 // The sound files in paths: files as given, folders searched through, leaving out hidden files and folders, in order.
+// The count line under the list: every result, so the numbers add up to the files read.
+export function tally(sounds) {
+  const n = k => sounds.filter(s => s.result === k).length;
+  const extra = ['silent', 'error'].filter(k => n(k)).map(k => `, ${n(k)} ${k}`).join('');
+  return `${n('match')} match, ${n('unsure')} unsure, ${n('no')} no${extra} of ${sounds.length}`;
+}
+
 export function audioFiles(paths) {
   const out = [];
   const walk = p => {

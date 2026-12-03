@@ -22,8 +22,11 @@ the pose in which its change is first visible.
 ### 2. Find the sounds
 
 A sound named for what it is can still be something else: a search for "coin" brings back music loops called "Coin",
-keys and cutlery. You cannot hear, so **check every sound with `motlab sfx` before it goes into the video**, and say a
-sound is right only when it passed.
+keys and cutlery. You cannot hear, so **check every recording you searched for or downloaded with `motlab sfx` before it
+goes into the video**, and say such a sound is right only when it passed. Do not check short synth and UI sounds with
+it (the ones `synth_sfx.py` writes, a tick, a pop, a shutter, a made whoosh): CLAP was trained on recordings, and in
+tests it passed none of them, the sample project's `tik.wav` and `whoosh.wav` included. Pick those by name and by
+their onset and length in `mix.py`'s printout.
 
 - Ask whether the user has a sound library, or look for folders of WAV files on the machine. Run `motlab sfx` on the
   folder with the sound you need to shortlist it by what the files actually are, then copy the matches this video uses
@@ -64,7 +67,8 @@ motlab sfx sounds/candidates/coin --want "a coin dropped on a wooden table" --no
   candidate passes.
 - The check says the sound is the right thing, not that it fits the video. Pass the matches on to the user to listen
   to in the viewer, with what was checked.
-- The first run downloads the model, about 160 MB: ask first, as with downloads.
+- The first run downloads the model, about 310 MB with WebGPU (half precision) or 160 MB on the CPU (`--cpu`): ask
+  first, as with downloads.
 
 On music: with the track's `beats.json` from `beats.py` (see [Timing to music](#timing-to-music)), pass
 `--beats beats.json` and a cue can say `"bar": 5` (the first beat of bar 5, from 1), `"bar": 5, "beat": 3` (its third

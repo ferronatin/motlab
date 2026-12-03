@@ -1,5 +1,5 @@
 // motlab sfx: which labels a sound is scored against, how a verdict is reached, and which files are read, without the
-// model. With MOTLAB_MODEL_TESTS=1 it also runs the model (LAION CLAP, about 160 MB the first time) on two sounds made
+// model. With MOTLAB_MODEL_TESTS=1 it also runs the model (LAION CLAP, 160 to 310 MB the first time) on two sounds made
 // with ffmpeg: a beep it should pass as a beep, and pink noise it should not pass as a dog barking.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { ALWAYS_NOT, COMMON, audioFiles, checkSounds, rivalsFor, verdict } from '../src/sfx.js';
+import { ALWAYS_NOT, COMMON, audioFiles, checkSounds, rivalsFor, tally, verdict } from '../src/sfx.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'motlab-sfx-'));
 after(() => rmSync(dir, { recursive: true, force: true }));
@@ -34,10 +34,18 @@ test('a match needs half the score on the request and a request line above every
 test('folders are searched for sound files in a stable order, leaving out hidden ones and other files', () => {
   const lib = join(dir, 'lib');
   mkdirSync(join(lib, 'b'), { recursive: true }); mkdirSync(join(lib, '.cache'), { recursive: true });
-  for (const f of ['b/2.MP3', 'a.wav', 'notes.txt', '.cache/x.wav', 'c.flac']) writeFileSync(join(lib, f), '');
+  for (const f of ['b/2.MP3', 'a.wav', 'notes.txt', '.cache/x.wav', 'c.flac', 'd.aiff', 'e.aif']) writeFileSync(join(lib, f), '');
   assert.deepEqual(audioFiles([lib]).map(f => f.slice(lib.length + 1).replaceAll('\\', '/')), ['a.wav', 'b/2.MP3', 'c.flac']);
   assert.throws(() => audioFiles([join(lib, 'notes.txt')]), /notes\.txt: not a sound file/);
   assert.throws(() => audioFiles([join(lib, 'gone.wav')]), /gone\.wav: not found/);
+  assert.throws(() => audioFiles([join(lib, 'd.aiff')]), /not a sound file/, 'Chrome cannot decode AIFF');
+});
+
+test('the count line adds up to the files read, with silent and broken files in it', () => {
+  const of = rs => rs.map(result => ({ result }));
+  assert.equal(tally(of(['match', 'match', 'match', 'no', 'no', 'no', 'no', 'no', 'no', 'error'])), '3 match, 0 unsure, 6 no, 1 error of 10');
+  assert.equal(tally(of(['match', 'silent', 'unsure'])), '1 match, 1 unsure, 0 no, 1 silent of 3');
+  assert.equal(tally(of(['no'])), '0 match, 0 unsure, 1 no of 1');
 });
 
 test('CLAP passes a beep as a beep and does not pass noise as a dog barking', { skip: !process.env.MOTLAB_MODEL_TESTS && 'set MOTLAB_MODEL_TESTS=1 to download and run the model', timeout: 600000 }, async () => {

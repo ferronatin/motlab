@@ -88,8 +88,8 @@ motlab sfx ~/sounds/foley --want "a heavy door slamming shut" --want "a door sla
 `sfx` says whether each sound file is the sound that was asked for, so a search result named "coin" that is really a
 music loop or a bunch of keys does not go into a video. `--want` describes the sound in English (one or more lines,
 CLAP was trained on English captions), and `--not` names sounds it could be mistaken for (repeat it or separate with
-commas). Files and folders are read, folders with everything in them: WAV, MP3, OGG, Opus, FLAC, M4A, AAC, WebM and
-AIFF, decoded by Chrome. A sound longer than 10 s is heard from where it becomes audible for 10 s.
+commas). Files and folders are read, folders with everything in them: WAV, MP3, OGG, Opus, FLAC, M4A, AAC and WebM,
+decoded by Chrome (not AIFF, which Chrome's `decodeAudioData` refuses with an `EncodingError`). A sound longer than 10 s is heard from where it becomes audible for 10 s.
 
 Each sound is scored against the `--want` lines and against rivals: the `--not` lines, music, speech and background
 noise, and 19 common sounds (a whoosh, a click, rain, an engine...) less any that shares a word with a `--want` line.
@@ -99,7 +99,11 @@ The scores are a softmax over all of them. It prints, best first:
 - `unsure`: 0.25 or more, but not a match. On the test below every unsure sound but two was the wrong one, so listen
   before using one.
 - `no`, with the rival it sounded most like; `silent` for a file with no sound, and `error` for one Chrome could not
-  decode.
+  decode. The last line counts them all, so the numbers add up to the files read: `3 match, 0 unsure, 6 no, 1 error
+  of 10`.
+
+It checks recordings: short synth and UI sounds (the sample project's `tik.wav` and `whoosh.wav`, `synth_sfx.py`'s pop
+and shutter) did not pass even when asked for by what they are.
 
 `--json` writes the scores of every sound and label, which `skills/motlab/scripts/get_sfx.py keep --matches` reads.
 

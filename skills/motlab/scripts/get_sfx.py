@@ -76,7 +76,8 @@ def get(args):
         if not f.exists(): f.write_bytes(fetch(r['url']))
         if id not in text: text += f"- `{f.name}`: {r['attribution']} Source: {r['foreign_landing_url']} (id {id})\n"
         print(f"{f}  {(r.get('duration') or 0) / 1000:.1f} s  {r['license']} {r.get('license_version') or ''}")
-    credits.write_text(text, encoding='utf-8'); print(f'credits -> {credits}')
+    # bytes, not write_text: on Windows that writes CRLF line ends
+    credits.write_bytes(text.encode('utf-8')); print(f'credits -> {credits}')
 
 
 def keep(args):
@@ -98,7 +99,7 @@ def keep(args):
         if f.resolve() != to.resolve(): shutil.copyfile(f, to)
         if line and line not in text: text += line + '\n'
         print(f'{to}' + ('' if line else '  (no credit line found: add one if the sound needs it)'))
-    credits.write_text(text, encoding='utf-8'); print(f'credits -> {credits}')
+    credits.write_bytes(text.encode('utf-8')); print(f'credits -> {credits}')
 
 
 if __name__ == '__main__':
